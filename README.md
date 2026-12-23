@@ -1,6 +1,6 @@
 # Indoor localization from Wi-Fi fingerprints
 
-**[Open the 3D viewer](https://bdamoba.github.io/indoor-localization/)** · **[Read the report (PDF)](report/Indoor_Localization_Report.pdf)**
+**[Open the 3D viewer](https://bdamoba.github.io/indoor-localization/)** · **[Read the report (PDF)](report/Indoor_Localization_Report.pdf)** · **[DOI: 10.5281/zenodo.25569703](https://doi.org/10.5281/zenodo.25569703)**
 
 GPS fails indoors, but a phone still hears nearby Wi-Fi access points. This project finds the phone's building, floor and position from those signal strengths alone, and compares three machine learning methods written in NumPy.
 
@@ -96,3 +96,7 @@ The code is under the [MIT License](LICENSE). These parts keep their own terms:
 - The report: © 2026 Berkay Deniz Akırmak and Alp Eren Eşiyok.
 
 The 3D viewer was built with AI assistance (Claude).
+
+## How to cite
+
+Akırmak, B. D., & Eşiyok, A. E. (2026). Indoor localization from Wi-Fi fingerprints (Version v1.0.0) [Computer software]. Zenodo. https://doi.org/10.5281/zenodo.25569703
