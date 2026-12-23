@@ -1,0 +1,24 @@
+cff-version: 1.2.0
+message: "If you use this work, please cite it as below."
+title: "Indoor localization from Wi-Fi fingerprints"
+type: software
+authors:
+  - family-names: "Akırmak"
+    given-names: "Berkay Deniz"
+    affiliation: "Bilkent University"
+  - family-names: "Eşiyok"
+    given-names: "Alp Eren"
+    affiliation: "Bilkent University"
+abstract: "Term project for EEE 485 at Bilkent University. Finds a phone's building, floor and position from Wi-Fi signal strengths on the UJIIndoorLoc dataset. Compares regularized linear models, a random forest and a multi-task neural network implemented in NumPy. Includes the code, the report and an interactive 3D viewer."
+keywords:
+  - indoor localization
+  - Wi-Fi fingerprinting
+  - UJIIndoorLoc
+  - neural network
+  - random forest
+  - NumPy
+license: MIT
+repository-code: "https://github.com/bdamoba/indoor-localization"
+url: "https://bdamoba.github.io/indoor-localization/"
+version: "1.0.0"
+date-released: "2026-12-23"

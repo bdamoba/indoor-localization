@@ -1,0 +1,33 @@
+[    0.0s] loading data (settings: {"scaling": "global", "dropout": 0.0, "lam": 0.0001, "w_reg": 10.0, "mask_rate": 0.1, "pretrain": true, "lr": 0.001, "batch": 256, "epochs": 150, "patience": 15, "lr_patience": 5, "head_hidden": 64, "ae_mask_rate": 0.2, "ae_lam": 1e-05, "ae_epochs": 60, "ae_patience": 10})
+  train_raw                    19937
+  test_raw                     1111
+  train_duplicates_removed     637
+  train_empty_removed          73
+  test_empty                   0
+  train_final                  19227
+  test_final                   1111
+[   83.3s] CV fold 0 pretrained: class err 2.13%  building err 0.00%  position 9.37 m (median 7.74)  (best epoch 41)
+[  100.4s] CV fold 0 random    : class err 1.68%  building err 0.00%  position 8.91 m (median 7.32)  (best epoch 35)
+[  159.5s] CV fold 1 pretrained: class err 3.64%  building err 0.13%  position 8.13 m (median 6.33)  (best epoch 58)
+[  208.3s] CV fold 1 random    : class err 3.79%  building err 0.05%  position 8.04 m (median 6.39)  (best epoch 147)
+[  283.2s] CV fold 2 pretrained: class err 2.18%  building err 0.00%  position 8.68 m (median 6.88)  (best epoch 37)
+[  306.0s] CV fold 2 random    : class err 1.81%  building err 0.00%  position 7.66 m (median 6.01)  (best epoch 54)
+[  382.4s] CV fold 3 pretrained: class err 1.96%  building err 0.29%  position 8.57 m (median 7.00)  (best epoch 44)
+[  402.6s] CV fold 3 random    : class err 1.41%  building err 0.00%  position 7.47 m (median 5.94)  (best epoch 40)
+[  470.1s] CV fold 4 pretrained: class err 1.00%  building err 0.00%  position 8.10 m (median 6.62)  (best epoch 59)
+[  489.3s] CV fold 4 random    : class err 0.46%  building err 0.00%  position 7.85 m (median 6.44)  (best epoch 40)
+[  489.3s] CV pretrained: class err 2.18% ± 0.42  position 8.57 ± 0.23 m
+[  489.3s] CV random    : class err 1.83% ± 0.54  position 7.98 ± 0.25 m
+[  607.5s] final pretrained seed 0: class err 8.37%  building err 0.09%  position 9.64 m (median 7.75)  (118 s, best epoch 54)
+[  631.1s] final random     seed 0: class err 8.55%  building err 0.09%  position 9.74 m (median 7.87)  (24 s, best epoch 33)
+[  802.8s] final pretrained seed 1: class err 7.38%  building err 0.09%  position 9.72 m (median 7.70)  (172 s, best epoch 62)
+[  829.3s] final random     seed 1: class err 7.47%  building err 0.18%  position 9.66 m (median 7.64)  (26 s, best epoch 35)
+[  962.7s] final pretrained seed 2: class err 7.65%  building err 0.09%  position 9.77 m (median 7.87)  (133 s, best epoch 36)
+[  993.6s] final random     seed 2: class err 7.74%  building err 0.18%  position 9.33 m (median 7.21)  (31 s, best epoch 44)
+[  993.6s] 3-seed average pretrained: class err 7.02%  building err 0.18%  position 9.23 m (median 7.12)
+[  993.6s] 3-seed average random    : class err 7.83%  building err 0.18%  position 9.05 m (median 7.11)
+[  994.1s] Method 3: {"acc_building": 0.9981998199819982, "acc_floor": 0.9297929792979298, "acc_floor_per_building": [0.9589552238805971, 0.8729641693811075, 0.9365671641791045], "floor_errors_off_by_one": 0.9487179487179487, "dist_mean": 9.228226049123553, "dist_median": 7.119671037257177, "dist_p90": 17.954114681197744, "dist_per_building": [7.865271899055079, 10.133142726754409, 10.917532035705742], "prediction_in_true_building": 0.9990999099909991, "train_seconds_per_network": 141.0468735843333, "pretrain_seconds_per_network": 80.8237448393332}
+[  997.1s] reconstruction: {"ae_err_es": 0.0006948098752448726, "ae_err_test": 0.0007987237944166733, "pca64_err_es": 0.0003530292664016389, "pca64_err_test": 0.0004568575786614128, "pca64_explained_variance": 0.9011062697231256, "pca_components_to_match_ae_test": 32}
+[ 1008.2s] frozen autoencoder code    : class err 10.89%  building err 0.81%  position 14.49 m (median 11.00)
+[ 1022.4s] frozen PCA, 64 components  : class err 7.20%  building err 0.27%  position 15.10 m (median 12.24)
+[ 1022.6s] saved results/nn_results.json and results/nn_arrays.npz

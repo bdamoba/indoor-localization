@@ -1,0 +1,10 @@
+{
+ "floor_accuracy": 0.9270927092709271,
+ "building_accuracy": 1.0,
+ "dist_mean": 9.402579044358081,
+ "dist_median": 7.391182331378783,
+ "dist_p90": 17.86628308002446,
+ "gap_to_report_median_m": 1.5054058950115692,
+ "gap_to_report_max_m": 8.341733680057128,
+ "same_class_as_report": 0.9882988298829883
+}

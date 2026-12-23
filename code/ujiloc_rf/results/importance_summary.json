@@ -1,0 +1,14 @@
+{
+ "cls": {
+  "share_of_importance_on_aps_dropped_by_L1": 0.057970256761594,
+  "aps_dropped_by_L1": 201,
+  "share_of_importance_top_10_aps": 0.14976598471027772,
+  "aps_below_0.0001_percent": 78
+ },
+ "reg": {
+  "share_of_importance_on_aps_dropped_by_L1": 0.1000271766601191,
+  "aps_dropped_by_L1": 195,
+  "share_of_importance_top_10_aps": 0.4795609557395138,
+  "aps_below_0.0001_percent": 159
+ }
+}

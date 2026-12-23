@@ -1,0 +1,14 @@
+tuning split: 15140 training scans, 4087 validation scans (187 reference points)
+base (DEFAULTS)                    class error  1.86%  floor error  1.86%  position  9.59 m (median  7.32)  best epoch  46    91 s
+dropout 0.1                        class error  2.20%  floor error  2.20%  position 12.68 m (median 10.28)  best epoch  16    18 s
+dropout 0.2                        class error  3.77%  floor error  3.77%  position 15.50 m (median 12.08)  best epoch  11    14 s
+position loss weight 1             class error  1.57%  floor error  1.57%  position 12.25 m (median  9.77)  best epoch  19    20 s
+position loss weight 3             class error  1.59%  floor error  1.59%  position 10.54 m (median  8.05)  best epoch  38    36 s
+position loss weight 30            class error  1.91%  floor error  1.91%  position  9.29 m (median  6.81)  best epoch  56    53 s
+weight decay 1e-5                  class error  1.93%  floor error  1.93%  position  9.69 m (median  7.55)  best epoch  46    49 s
+weight decay 1e-3                  class error  1.86%  floor error  1.86%  position  9.60 m (median  7.55)  best epoch  46    33 s
+no input masking                   class error  2.10%  floor error  2.10%  position 10.06 m (median  7.30)  best epoch  34    33 s
+input masking 0.25                 class error  2.30%  floor error  2.30%  position  9.95 m (median  8.22)  best epoch  38    38 s
+per-AP z-score scaling             class error  4.62%  floor error  4.62%  position 15.86 m (median 10.08)  best epoch  41    50 s
+no pretraining (random init)       class error  1.66%  floor error  1.66%  position  9.17 m (median  6.80)  best epoch  46    20 s
+saved results/tuning.json and results/tuning.md

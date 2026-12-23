@@ -1,0 +1,22 @@
+[    53s] autoencoder trained on all 19227 training scans (inputs only), best epoch 37
+[    57s]    2% of points (  338 scans) seed 0 pretrained: class err 79.30%  position  50.95 m
+[    60s]    2% of points (  338 scans) seed 0 random    : class err 76.06%  position  55.82 m
+[    68s]    2% of points (  364 scans) seed 1 pretrained: class err 61.84%  position  33.11 m
+[    76s]    2% of points (  364 scans) seed 1 random    : class err 61.21%  position  38.74 m
+[    88s]    5% of points (  931 scans) seed 0 pretrained: class err 46.44%  position  25.82 m
+[    96s]    5% of points (  931 scans) seed 0 random    : class err 45.54%  position  26.67 m
+[   108s]    5% of points (  975 scans) seed 1 pretrained: class err 67.51%  position  26.19 m
+[   115s]    5% of points (  975 scans) seed 1 random    : class err 65.71%  position  26.40 m
+[   126s]   10% of points ( 1767 scans) seed 0 pretrained: class err 35.37%  position  19.99 m
+[   139s]   10% of points ( 1767 scans) seed 0 random    : class err 19.62%  position  15.98 m
+[   152s]   10% of points ( 1904 scans) seed 1 pretrained: class err 38.34%  position  20.34 m
+[   160s]   10% of points ( 1904 scans) seed 1 random    : class err 35.37%  position  19.61 m
+[   203s]   25% of points ( 4681 scans) seed 0 pretrained: class err 10.89%  position  12.14 m
+[   220s]   25% of points ( 4681 scans) seed 0 random    : class err 11.34%  position  11.85 m
+[   237s]   25% of points ( 4778 scans) seed 1 pretrained: class err 11.52%  position  13.53 m
+[   243s]   25% of points ( 4778 scans) seed 1 random    : class err 13.41%  position  13.60 m
+[   290s]   50% of points ( 9413 scans) seed 0 pretrained: class err  9.90%  position  10.86 m
+[   305s]   50% of points ( 9413 scans) seed 0 random    : class err  9.63%  position  10.83 m
+[   350s]   50% of points ( 9288 scans) seed 1 pretrained: class err  7.92%  position  11.19 m
+[   362s]   50% of points ( 9288 scans) seed 1 random    : class err  6.48%  position  11.07 m
+saved results/label_efficiency.json

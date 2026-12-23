@@ -1,0 +1,29 @@
+{
+ "aps_seen_in_training": 465,
+ "kept_by_lasso_regression": 270,
+ "kept_by_l1_softmax": 264,
+ "kept_by_both": 188,
+ "kept_by_neither": 119,
+ "bins": {
+  "1-9": {
+   "aps": 73,
+   "kept_regression": 11,
+   "kept_softmax": 13
+  },
+  "10-99": {
+   "aps": 91,
+   "kept_regression": 36,
+   "kept_softmax": 28
+  },
+  "100-999": {
+   "aps": 196,
+   "kept_regression": 140,
+   "kept_softmax": 125
+  },
+  "1000+": {
+   "aps": 105,
+   "kept_regression": 83,
+   "kept_softmax": 98
+  }
+ }
+}

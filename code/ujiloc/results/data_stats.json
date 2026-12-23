@@ -1,0 +1,79 @@
+{
+ "train": {
+  "n": 19227,
+  "aps_detected_at_least_once": 465,
+  "fraction_of_entries_detected": 0.034514764893919206,
+  "aps_per_scan_mean": 17.94767774483799,
+  "aps_per_scan_median": 17.0,
+  "aps_per_scan_min": 1,
+  "aps_per_scan_max": 51,
+  "rssi_min_dbm": -104.0,
+  "rssi_max_dbm": 0.0,
+  "rssi_mean_dbm": -78.58840268923149,
+  "n_users": 18,
+  "n_phones": 16,
+  "per_building": [
+   5245,
+   4904,
+   9078
+  ],
+  "per_floor": [
+   4295,
+   4783,
+   4415,
+   5007,
+   727
+  ]
+ },
+ "test": {
+  "n": 1111,
+  "aps_detected_at_least_once": 367,
+  "fraction_of_entries_detected": 0.031683168316831684,
+  "aps_per_scan_mean": 16.475247524752476,
+  "aps_per_scan_median": 15.0,
+  "aps_per_scan_min": 1,
+  "aps_per_scan_max": 35,
+  "rssi_min_dbm": -102.0,
+  "rssi_max_dbm": -34.0,
+  "rssi_mean_dbm": -77.68378496503496,
+  "n_users": 1,
+  "n_phones": 11,
+  "per_building": [
+   536,
+   307,
+   268
+  ],
+  "per_floor": [
+   132,
+   462,
+   306,
+   172,
+   39
+  ]
+ },
+ "aps": {
+  "in_train_only": 153,
+  "in_test_only": 55,
+  "in_both": 312,
+  "share_of_test_detections_on_aps_unseen_in_training": 0.05364947552447553,
+  "aps_detected_in_fewer_than_20_training_scans": 98
+ },
+ "reference_points_train": 933,
+ "scans_per_reference_point_mean": 20.607717041800644,
+ "test_phones_not_in_training": [
+  0,
+  2,
+  4,
+  5,
+  9,
+  12,
+  15,
+  20,
+  21
+ ],
+ "train_readings_stronger_than_-30dBm": {
+  "readings": 775,
+  "scans": 492,
+  "scans_from_user_6": 430
+ }
+}

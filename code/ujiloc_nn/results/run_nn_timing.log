@@ -1,0 +1,20 @@
+{
+ "pretrain_s": 71.6,
+ "supervised_s": 52.8,
+ "total_train_s": 124.7,
+ "predict_1111_s": 0.0335,
+ "ae_epochs": 47,
+ "epochs": 56,
+ "best_epoch": 41,
+ "seconds_per_epoch": 0.943,
+ "test": {
+  "class_err": 0.0864,
+  "building_err": 0.0009,
+  "floor_err": 0.0864,
+  "dist_mean": 9.8581,
+  "dist_median": 7.8604,
+  "dist_p90": 18.6581
+ },
+ "note": "one CPU core (matrix routines on 1 thread)"
+}
+saved results/nn_timing.json

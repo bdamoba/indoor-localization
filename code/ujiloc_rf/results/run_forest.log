@@ -1,0 +1,49 @@
+[    0.0s] loading data, 2 CPU cores, N_JOBS=-1
+  train_raw                    19937
+  test_raw                     1111
+  train_duplicates_removed     637
+  train_empty_removed          73
+  test_empty                   0
+  train_final                  19227
+  test_final                   1111
+[    0.6s] C. classification forest
+[    8.8s] classification tuning  min_leaf= 1  max_features= 11: grouped OOB error 0.0271
+[   17.9s] classification tuning  min_leaf= 1  max_features= 22: grouped OOB error 0.0256
+[   29.0s] classification tuning  min_leaf= 1  max_features= 44: grouped OOB error 0.0254
+[   44.9s] classification tuning  min_leaf= 1  max_features= 88: grouped OOB error 0.0289
+[   50.6s] classification tuning  min_leaf= 3  max_features= 11: grouped OOB error 0.0378
+[   58.8s] classification tuning  min_leaf= 3  max_features= 22: grouped OOB error 0.0279
+[   69.3s] classification tuning  min_leaf= 3  max_features= 44: grouped OOB error 0.0220
+[   85.5s] classification tuning  min_leaf= 3  max_features= 88: grouped OOB error 0.0283
+[   85.5s] classification: selected min_samples_leaf=3, max_features=44
+[  100.8s] classification CV fold 0: held-out error 0.0304
+[  115.9s] classification CV fold 1: held-out error 0.0506
+[  132.0s] classification CV fold 2: held-out error 0.0355
+[  147.3s] classification CV fold 3: held-out error 0.0152
+[  162.9s] classification CV fold 4: held-out error 0.0285
+[  201.0s] classification final forest: {"oob_error": 0.019503822749258853, "trees": 200, "max_features": 44, "mean_leaves": 573.92, "mean_depth": 57.38}
+[  201.0s] classification TEST: {"acc_joint": 0.9000900090009001, "acc_building": 1.0, "acc_floor": 0.9000900090009001, "acc_floor_per_building": [0.9626865671641791, 0.7882736156351792, 0.9029850746268657], "floor_errors_off_by_one": 0.8468468468468469, "train_acc": 0.9998439694180059}
+[  220.6s] classification plain-bootstrap OOB error 0.0021 (grouped OOB 0.0195, grouped CV 0.0320)
+[  220.6s] R. regression forest (longitude, latitude)
+[  238.3s] regression tuning  min_leaf= 1  max_features= 22: grouped OOB error 8.8143
+[  256.3s] regression tuning  min_leaf= 1  max_features= 44: grouped OOB error 8.7010
+[  277.0s] regression tuning  min_leaf= 1  max_features= 88: grouped OOB error 8.5383
+[  299.8s] regression tuning  min_leaf= 1  max_features=155: grouped OOB error 8.6686
+[  308.7s] regression tuning  min_leaf= 5  max_features= 22: grouped OOB error 9.7455
+[  321.4s] regression tuning  min_leaf= 5  max_features= 44: grouped OOB error 9.1850
+[  337.1s] regression tuning  min_leaf= 5  max_features= 88: grouped OOB error 8.8739
+[  355.4s] regression tuning  min_leaf= 5  max_features=155: grouped OOB error 9.0734
+[  355.4s] regression: selected min_samples_leaf=1, max_features=88
+[  379.0s] regression CV fold 0: held-out error 9.6846
+[  402.1s] regression CV fold 1: held-out error 8.9481
+[  425.6s] regression CV fold 2: held-out error 8.6015
+[  448.9s] regression CV fold 3: held-out error 9.0227
+[  473.3s] regression CV fold 4: held-out error 8.2108
+[  551.2s] regression final forest: {"oob_error": 8.107912925593029, "trees": 150, "max_features": 88, "mean_leaves": 3639.0733333333333, "mean_depth": 59.68}
+[  551.2s] regression TEST: {"mean": 11.03718361033948, "median": 7.705546398410917, "p75": 13.945486097041684, "p90": 23.91661124140878, "rmse": 15.368446113094352, "train_mean": 2.9978154293651498}
+[  585.9s] regression plain-bootstrap OOB error 3.1780 (grouped OOB 8.1079, grouped CV 8.8935)
+[  586.0s] saved results/forest_results.json and results/forest_arrays.npz
+
+real	9m46.127s
+user	19m2.328s
+sys	0m3.868s

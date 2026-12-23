@@ -1,0 +1,411 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Indoor localization in 3D</title>
+<meta name="claude:search" content="An interactive 3D model of three university buildings that replays 1,111 real Wi-Fi scans and shows where a phone was and where four machine learning methods place it. The viewer plays sessions, turns the model, compares errors and switches Wi-Fi access points off to see a neural network move its guess. Looks like a white architectural model. Also: indoor positioning demo, Wi-Fi fingerprinting map, UJIIndoorLoc visualizer.">
+<meta name="description" content="Replay 1,111 real Wi-Fi scans in a 3D model of three university buildings and see where each machine learning method places the phone.">
+<meta property="og:title" content="Indoor localization in 3D">
+<meta property="og:description" content="Replay 1,111 real Wi-Fi scans and see where three machine learning methods place the phone.">
+<meta property="og:type" content="website">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;700&display=swap">
+<style>
+:root{color-scheme:light dark;
+ --stage:light-dark(#cdc3df,#171220);--panel:light-dark(#fff,#1f182b);--ink:light-dark(#1c1428,#f3eefa);--ink2:light-dark(#5d5370,#b3a8c6);
+ --rule:light-dark(#e4deee,#3a3049);--soft:light-dark(#f3eff9,#2a2138);--accent:light-dark(#6a4ce2,#9887ef);--onaccent:light-dark(#fff,#171220);
+ --lin:light-dark(#66625c,#a9a49b);--rf:#2a78d6;--nn:#eb6834;--mix:#1baf7a;--ok:light-dark(#0b7a3e,#45c983);--bad:light-dark(#b3261e,#ff8a80);
+ --plate:light-dark(#ece6f4,#2f2540);--lawn:light-dark(#a9cf85,#41653e);--park:light-dark(#d6cde4,#3d3151);--road:light-dark(#beb2d2,#4d3f64);
+ --slab:light-dark(#ffffff,#6a5b88);--slabon:light-dark(#ffe08a,#a88a35);--edge:light-dark(#6f6388,#a596c4);--tree:light-dark(#6fa64c,#5b8a55)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--panel);color:var(--ink);font:15px/1.45 Archivo,system-ui,-apple-system,"Segoe UI",sans-serif;overflow-x:clip}
+button,select,input{font:inherit;color:inherit}
+button{min-height:40px;padding:0 14px;border:1px solid var(--rule);border-radius:8px;background:var(--panel);cursor:pointer}
+button:hover{background:var(--soft)}button[aria-pressed=true]{background:var(--ink);color:var(--panel);border-color:var(--ink)}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+input[type=range],input[type=checkbox]{accent-color:var(--accent)}
+.app{display:grid;grid-template-columns:minmax(0,1fr) 384px;height:100%}
+@media(max-width:860px){.app{display:block;height:auto}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="app">
+<style>
+.stage{position:relative;background:var(--stage);overflow:hidden}
+.stage canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none;cursor:grab}
+.stage canvas:active{cursor:grabbing}
+#wait{position:absolute;inset:0;display:grid;place-content:center;text-align:center;padding:24px;color:var(--ink2)}
+.views{position:absolute;left:16px;top:16px;display:flex;flex-wrap:wrap;gap:6px;right:16px}
+.zoom{position:absolute;right:16px;bottom:44px;display:grid;gap:6px}.zoom button{width:44px;height:44px;padding:0;font-size:20px}
+.floors{position:absolute;left:16px;bottom:16px;display:flex;flex-wrap:wrap;gap:4px 18px;align-items:center;font-size:14px;color:var(--ink);background:var(--panel);padding:4px 14px;border-radius:8px;max-width:calc(100% - 92px)}
+.floors label{display:flex;gap:8px;align-items:center;min-height:36px}.floors input[type=range]{width:110px}
+.credit{position:absolute;right:16px;bottom:12px;font-size:13px;color:var(--ink2)}.credit a{color:inherit}
+#labels{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+#labels div{position:absolute;left:0;top:0;white-space:nowrap;font-size:13px;line-height:20px;will-change:transform}
+#labels .tag{background:var(--panel);color:var(--ink);border-radius:5px;padding:1px 8px 1px 6px;font-weight:600;display:flex;gap:6px;align-items:center}
+#labels .tag i{width:10px;height:10px;border-radius:50%}
+#labels .place{color:var(--ink2);font-weight:600}#labels .lvl{color:var(--ink2)}#labels .lvl.on{color:var(--ink);font-weight:700}
+#tip{position:absolute;left:0;top:0;pointer-events:none;background:var(--ink);color:var(--panel);font-size:13px;padding:4px 8px;border-radius:5px;white-space:nowrap}
+@media(max-width:860px){.stage{height:58vh;min-height:360px}.credit{bottom:auto;top:auto;right:16px;bottom:4px}.floors{bottom:30px}.zoom{bottom:36px}}
+@media(max-width:560px){.views button{padding:0 10px;font-size:14px}.floors label:first-child{display:none}.floors{gap:0 14px;padding:2px 10px;font-size:13px}}
+</style>
+<section class="stage" id="stage" aria-label="3D model of the campus">
+ <canvas id="gl" tabindex="0" aria-label="3D model. Drag to turn, scroll to zoom, right-drag to move."></canvas>
+ <div id="labels"></div>
+ <div id="wait">Loading the model</div>
+ <div class="views" id="views">
+  <button data-v="campus" aria-pressed="false">Whole campus</button><button data-v="building" aria-pressed="true">This building</button><button data-v="phone" aria-pressed="false">Follow phone</button>
+ </div>
+ <div class="floors">
+  <label>Floor spacing <input type="range" id="gap" min="5" max="34" value="19"></label>
+  <label><input type="checkbox" id="cut"> Hide floors above</label>
+  <label><input type="checkbox" id="showap" checked> Access points</label>
+ </div>
+ <div class="zoom"><button id="zin" aria-label="Zoom in">+</button><button id="zout" aria-label="Zoom out">−</button></div>
+ <div class="credit">Footprints © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a></div>
+ <div id="tip" hidden></div>
+</section>
+
+<style>
+.panel{overflow-y:auto;border-left:1px solid var(--rule)}
+.panel section{padding:16px 20px;border-bottom:1px solid var(--rule)}
+h1{font-size:28px;line-height:1.08;margin:0 0 6px;font-weight:700;letter-spacing:-.01em}h2{font-size:16px;margin:0 0 10px;font-weight:700}
+p{margin:0 0 10px}.dim{color:var(--ink2);font-size:14px}
+select{width:100%;min-height:44px;border:1px solid var(--rule);border-radius:8px;background:var(--panel);padding:0 10px;font-size:16px}
+.play{display:grid;grid-template-columns:44px minmax(0,1fr) 44px 74px;gap:6px;margin-top:8px}.play button{min-height:44px;padding:0}
+#play{background:var(--accent);color:var(--onaccent);border-color:var(--accent);font-weight:600}
+#speed{padding:0 6px}#seek{width:100%;margin:12px 0 2px;height:24px}
+.count{display:flex;justify-content:space-between;gap:10px;font-size:14px;color:var(--ink2);font-variant-numeric:tabular-nums}
+@media(max-width:860px){.panel{border-left:0}}
+</style>
+<main class="panel">
+<section>
+ <h1>Where is the phone?</h1>
+ <p class="dim">Real Wi-Fi scans from three university buildings, replayed. Each method sees only the signal strengths and guesses the floor and position.</p>
+ <p class="dim">By Berkay Deniz Akırmak and Alp Eren Eşiyok, Bilkent University</p>
+ <label class="dim" for="list">Scans to replay</label>
+ <select id="list"></select>
+ <div class="play"><button id="prev" aria-label="Previous scan">‹</button><button id="play">Play</button><button id="next" aria-label="Next scan">›</button>
+  <select id="speed" aria-label="Speed"><option value="2">0.5×</option><option value="1" selected>1×</option><option value="0.5">2×</option><option value="0.25">4×</option></select></div>
+ <input type="range" id="seek" min="0" value="0" aria-label="Position in the list">
+ <div class="count"><span id="count"></span><span id="when"></span></div>
+</section>
+
+<style>
+.truth{display:flex;gap:10px;align-items:baseline;font-size:20px;font-weight:700;margin-bottom:2px}
+.m{display:grid;grid-template-columns:20px minmax(0,1fr) auto;gap:2px 10px;padding:9px 0;border-top:1px solid var(--rule);align-items:center;cursor:pointer}
+.m input{width:18px;height:18px;margin:0;accent-color:var(--c)}.m b{font-weight:600}.m .f{font-size:14px}.m .f.ok{color:var(--ok)}.m .f.bad{color:var(--bad);font-weight:600}
+.bar{grid-column:2;height:8px;border-radius:0 4px 4px 0;background:var(--soft)}.bar i{display:block;height:100%;border-radius:0 4px 4px 0;background:var(--c);min-width:2px;transition:width .3s}
+.m .d{font-variant-numeric:tabular-nums;font-weight:600;font-size:14px;text-align:right;min-width:52px}.m.dimmed{opacity:.45}
+</style>
+<section>
+ <div class="truth" id="truth"></div>
+ <p class="dim" id="heard"></p>
+ <div id="methods"></div>
+ <p class="dim" id="mnote" style="margin:8px 0 0">Bars show the horizontal position error, from 0 to 40 m.</p>
+</section>
+
+<style>
+.ap{display:grid;grid-template-columns:20px 64px minmax(0,1fr) 62px;gap:10px;align-items:center;min-height:32px;font-size:14px;cursor:pointer;font-variant-numeric:tabular-nums}
+.ap input{width:18px;height:18px;margin:0}.ap .bar{grid-column:auto;--c:var(--accent)}.ap.x{color:var(--ink2);text-decoration:line-through}.ap.x .bar i{opacity:.25}
+.ap span:last-child{text-align:right}.row{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0}
+.off label{display:grid;grid-template-columns:1fr auto;font-size:14px}.off input{grid-column:1/3;width:100%;height:28px}
+#res{background:var(--soft);border-radius:8px;padding:12px 14px;font-size:14px}#res p{margin:0 0 6px}#res p:last-child{margin:0}#res b{font-variant-numeric:tabular-nums}
+</style>
+<section>
+ <h2>What if the Wi-Fi changes?</h2>
+ <p class="dim">Switch access points off, or make the phone hear everything weaker or stronger. The neural network runs again here in your browser.</p>
+ <div id="aps"></div>
+ <button id="more" style="margin-top:6px" hidden></button>
+ <div class="row"><button id="top3">Switch off 3 strongest</button><button id="reset">Reset</button></div>
+ <div class="off"><label for="db"><span>Phone hears signals</span><b id="dbv"></b><input type="range" id="db" min="-20" max="20" step="1" value="0"></label></div>
+ <div id="res" aria-live="polite"></div>
+</section>
+
+<style>
+table{width:100%;border-collapse:collapse;font-size:14px;font-variant-numeric:tabular-nums}th{font-weight:500;color:var(--ink2);text-align:right;padding:4px 0}
+td{padding:7px 0;text-align:right;border-top:1px solid var(--rule)}th:first-child,td:first-child{text-align:left}td i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:8px}
+details p{margin:10px 0 0;font-size:14px;color:var(--ink2)}details a{color:inherit;overflow-wrap:anywhere}summary{cursor:pointer;font-weight:600;min-height:32px}
+</style>
+<section>
+ <h2>All 1,111 test scans</h2>
+ <table><thead><tr><th>Method</th><th>Right floor</th><th>Mean error</th><th>Median</th></tr></thead><tbody id="sum"></tbody></table>
+</section>
+<section>
+ <details><summary>How to read this model</summary>
+ <p>This is a replay of the UJIIndoorLoc test file, not live tracking. The phone's straight-line movement between two scans is only animation.</p>
+ <p>The footprints are real, from OpenStreetMap. Floor spacing is stretched so that every floor can be seen. Small dots are the places surveyed for training.</p>
+ <p>Access point positions are not in the dataset. Each one is drawn where the training scans hear it strongest, so treat it as an estimate. The few that are heard in several buildings appear only in the list.</p>
+ <p>Distances are in the dataset's own metres. The dataset uses web map coordinates, which stretch lengths by 1.31 at this latitude, so 10 m here is about 7.7 m on the ground.</p>
+ <p id="wnote"></p></details>
+ <details style="margin-top:10px"><summary>About this project</summary>
+ <p>A term project for EEE 485, Statistical Learning and Data Analytics, at Bilkent University. The linear models, the random forest and the neural network are implemented from scratch in NumPy. This viewer was built with Claude.</p>
+ <p>Data: Torres-Sospedra, Montoliu, Martínez-Usó, Arnau and Avariento (2014), UJIIndoorLoc, UCI Machine Learning Repository, <a href="https://doi.org/10.24432/C5MS59">doi.org/10.24432/C5MS59</a>, CC BY 4.0. The data was cleaned and converted for this page.</p></details>
+</section>
+</main>
+</div>
+
+<!--THREE-->
+<!--DATA-->
+<script>
+{
+const $=i=>document.getElementById(i), stage=$('stage'), still=matchMedia('(prefers-reduced-motion:reduce)').matches;
+const el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e};
+const METHODS=[['lin','Linear models'],['rf','Random forest'],['nn','Neural network'],['mix','Forest + network']];
+const say=t=>{$('wait').hidden=false;$('wait').textContent=t};
+
+async function load(){
+  const s=$('data'); if(s)return JSON.parse(s.textContent);
+  const r=await fetch('data.json'); if(!r.ok)throw Error('data '+r.status);
+  const rd=r.body.getReader(), parts=[]; let n=0;
+  for(;;){const {done,value}=await rd.read(); if(done)break; parts.push(value); n+=value.length; say('Loading the scans and the network: '+(n/1e6).toFixed(1)+' MB')}
+  return JSON.parse(await new Blob(parts).text());
+}
+
+/* ---------- the neural network: same forward pass as neural_net.py ---------- */
+function makeNet(D){
+  const raw=atob(D.weights), u8=new Uint8Array(raw.length); for(let i=0;i<raw.length;i++)u8[i]=raw.charCodeAt(i);
+  const u16=new Uint16Array(u8.buffer), F=new Float32Array(u16.length);
+  for(let i=0;i<u16.length;i++){const h=u16[i],e=h>>10&31,m=h&1023; F[i]=(h>>15?-1:1)*(e?2**(e-15)*(1+m/1024):2**-14*m/1024)}
+  let at=0; const nets=D.nets.map(n=>{
+    const L={}; for(const [k,a,b] of n.layers){L[k]={W:F.subarray(at,at+a*b),b:F.subarray(at+a*b,at+a*b+b),a,n:b}; at+=a*b+b}
+    const t=L.trunk0, base=Float32Array.from(t.b), row=new Int16Array(D.apNum.length).fill(-1);
+    n.cols.forEach((c,j)=>{row[c]=j; const x=-n.mean[j]/105; for(let k=0;k<t.n;k++)base[k]+=x*t.W[j*t.n+k]});
+    return {L,base,row,pm:n.pm,ps:n.ps};
+  });
+  const relu=v=>{for(let i=0;i<v.length;i++)if(v[i]<0)v[i]=0;return v};
+  const dense=(l,x)=>{const o=Float32Array.from(l.b);for(let i=0;i<l.a;i++){const v=x[i];if(v)for(let k=0,p=i*l.n;k<l.n;k++)o[k]+=v*l.W[p+k]}return o};
+  const T=D.campus.transform, K=D.pairs.length;
+  return (ap,st)=>{                       // ap: input numbers, st: strength codes (1..105)
+    const P=new Float64Array(K); let X=0,Y=0;
+    for(const n of nets){
+      const t=n.L.trunk0,h=Float32Array.from(n.base);
+      for(let i=0;i<ap.length;i++){const j=n.row[ap[i]]; if(j<0)continue; const x=st[i]/105; for(let k=0,p=j*t.n;k<t.n;k++)h[k]+=x*t.W[p+k]}
+      const z=relu(dense(n.L.trunk2,relu(dense(n.L.trunk1,relu(h)))));
+      const c=dense(n.L.cls1,relu(dense(n.L.cls0,z))), r=dense(n.L.reg1,relu(dense(n.L.reg0,z)));
+      const mx=Math.max(...c); let s=0; const q=Array.from(c,v=>{const e=Math.exp(v-mx);s+=e;return e}); q.forEach((v,k)=>P[k]+=v/s/nets.length);
+      X+=(r[0]*n.ps+n.pm[0])/nets.length; Y+=(r[1]*n.ps+n.pm[1])/nets.length;
+    }
+    const x=(X-T.X0)/T.mpp-.5, y=(T.Y1-Y)/T.mpp-.5;
+    let k=0; for(let i=1;i<K;i++)if(P[i]>P[k])k=i;
+    return {cls:k,p:P[k],P,xz:[(T.cos*x+T.sin*y-T.cu)*T.mpp,(-T.sin*x+T.cos*y-T.cv)*T.mpp]};
+  };
+}
+
+function start(D){
+  const C=D.campus, N=D.scan.xz.length, net=makeNet(D), P=D.pred;
+  const err=(xz,i)=>Math.hypot(xz[0]-D.scan.xz[i][0],xz[1]-D.scan.xz[i][1]);
+  const names=C.buildings.map((b,i)=>b.name);
+  /* what-if state: switched-off access points stay off for every scan until Reset */
+  const off=new Set(); let db=0;
+  const input=(i,o,d)=>{const a=[],s=[];D.scan.ap[i].forEach((j,k)=>{if(o.has(j))return;const v=D.scan.st[i][k]+d;if(v>=1){a.push(j);s.push(Math.min(105,v))}});return[a,s]};
+  const none=new Set(), base=Array.from({length:N},(_,i)=>net(...input(i,none,0)));
+  const isWhat=()=>off.size>0||db!==0;
+  window.app={D,net,base,input};       // used by the check script
+
+  /* ---------- lists ---------- */
+  const all=[...Array(N).keys()], fl=(k,i)=>D.pairs[P[k].cls[i]][1]!==D.pairs[D.scan.cls[i]][1];
+  const lists=[['Recorded sessions, in time order',D.sessions.map(s=>[`Phone ${s.phone}, ${s.when} (${s.idx.length} scans)`,s.idx])],
+   ['Groups of scans',[['All 1,111 scans',all],['Network picks the wrong floor',all.filter(i=>fl('nn',i))],['Network right, forest wrong floor',all.filter(i=>!fl('nn',i)&&fl('rf',i))],
+    ['Forest right, network wrong floor',all.filter(i=>fl('nn',i)&&!fl('rf',i))],['Network more than 20 m off',all.filter(i=>err(P.nn.xz[i],i)>20)],['Every method within 5 m',all.filter(i=>['lin','rf','nn'].every(k=>err(P[k].xz[i],i)<5&&!fl(k,i)))]]]];
+  const flat=[]; for(const [g,ls] of lists){const o=document.createElement('optgroup');o.label=g;for(const [t,ix] of ls){const p=el('option','',ls===lists[1][1]&&ix!==all?`${t} (${ix.length})`:t);p.value=flat.length;flat.push(ix);o.append(p)}$('list').append(o)}
+  let li=0,at=0,cur=0,playing=false,timer=0,view='building',cut=false,aps=true,gap=19,allRows=false;
+  const on={lin:true,rf:true,nn:true,mix:false};
+
+  /* ---------- 3D ---------- */
+  const R=new THREE.WebGLRenderer({canvas:$('gl'),antialias:true}); R.setPixelRatio(Math.min(devicePixelRatio,2));
+  const scene=new THREE.Scene(), cam=new THREE.PerspectiveCamera(32,1,1,4000);
+  const probe=el('span');probe.hidden=true;document.body.append(probe);
+  const css=v=>{probe.style.color=`var(--${v})`;return getComputedStyle(probe).color};
+  const themed=[], mat=(v,o={},Type=THREE.MeshLambertMaterial)=>{const m=new Type(o);themed.push([m,v]);return m};
+  const hemi=new THREE.HemisphereLight(0xffffff,0xa99cc4,.66), sun=new THREE.DirectionalLight(0xffffff,.4); sun.position.set(-120,260,160); scene.add(hemi,sun);
+  const shape=(o,hs=[])=>{const s=new THREE.Shape(o.map(p=>new THREE.Vector2(...p)));s.holes=hs.map(h=>new THREE.Path(h.map(p=>new THREE.Vector2(...p))));return s};
+  const lay=(q,v,y,op)=>{const g=new THREE.ShapeGeometry(shape(q.outer||q,q.holes));g.rotateX(Math.PI/2);const m=new THREE.Mesh(g,mat(v,{side:THREE.DoubleSide,...op}));m.position.y=y;scene.add(m);return m};
+  const [px,pz]=C.plate, plate=new THREE.Mesh(new THREE.BoxGeometry(px*2,7,pz*2),mat('plate'));plate.position.y=-3.6;scene.add(plate);
+  C.parking.forEach(p=>lay(p,'park',.05)); C.road.forEach(p=>lay(p,'road',.15));
+  lay(C.buildings[2].holes[0],'lawn',.2);
+  {const [x,z,r]=C.plaza,g=new THREE.CircleGeometry(r,48);g.rotateX(-Math.PI/2);const m=new THREE.Mesh(g,mat('lawn'));m.position.set(x,.15,z);scene.add(m)}
+  {const g=new THREE.IcosahedronGeometry(3.6,1),t=new THREE.InstancedMesh(g,mat('tree'),C.trees.length),h=new THREE.InstancedMesh(new THREE.CylinderGeometry(.5,.5,4,6),mat('edge'),C.trees.length),M=new THREE.Matrix4();
+   C.trees.forEach(([x,z],i)=>{t.setMatrixAt(i,M.makeTranslation(x,6,z));h.setMatrixAt(i,M.makeTranslation(x,2,z))});scene.add(t,h)}
+
+  const level=f=>3+f*gap, floors=[];
+  C.buildings.forEach((b,bi)=>{
+    lay(b,'road',.3);
+    const s=shape(b.outer,b.holes), sg=new THREE.ExtrudeGeometry(s,{depth:.8,bevelEnabled:false}); sg.rotateX(Math.PI/2);
+    const H=4.2, wp=[],lp=[]; for(const r of [b.outer,...b.holes])r.forEach((p,i)=>{const q=r[(i+1)%r.length];
+      wp.push(p[0],0,p[1],q[0],0,q[1],q[0],H,q[1],p[0],0,p[1],q[0],H,q[1],p[0],H,p[1]);lp.push(p[0],0,p[1],q[0],0,q[1],p[0],H,p[1],q[0],H,q[1],p[0],0,p[1],p[0],H,p[1])});
+    const wg=new THREE.BufferGeometry();wg.setAttribute('position',new THREE.Float32BufferAttribute(wp,3));
+    const lg=new THREE.BufferGeometry();lg.setAttribute('position',new THREE.Float32BufferAttribute(lp,3));
+    D.pairs.filter(p=>p[0]===bi).forEach(([,f])=>{
+      const G=new THREE.Group(), o=20+f*4;
+      const slab=new THREE.Mesh(sg,mat('slab',{transparent:true,depthWrite:false})), wall=new THREE.Mesh(wg,mat('slab',{transparent:true,depthWrite:false,side:THREE.DoubleSide},THREE.MeshBasicMaterial)), line=new THREE.LineSegments(lg,mat('edge',{transparent:true,depthWrite:false},THREE.LineBasicMaterial));
+      const pts=D.ref.filter(r=>r[2]===bi&&r[3]===f), dg=new THREE.CircleGeometry(.75,10);dg.rotateX(-Math.PI/2);
+      const dots=new THREE.InstancedMesh(dg,mat('edge',{transparent:true,depthWrite:false},THREE.MeshBasicMaterial),pts.length),M=new THREE.Matrix4();pts.forEach((r,i)=>dots.setMatrixAt(i,M.makeTranslation(r[0],.12,r[1])));
+      [slab,dots,wall,line].forEach((m,i)=>{m.renderOrder=o+i;G.add(m)});dots.frustumCulled=false;
+      G.position.y=level(f);scene.add(G);floors.push({b:bi,f,G,slab,wall,line,dots,y:level(f)});
+    });
+  });
+
+  /* phone, guesses, links, access points: drawn after the floors */
+  const top=(m,o=200)=>{m.renderOrder=o;return m}, solid=(v,o={})=>mat(v,{transparent:true,...o},THREE.MeshBasicMaterial);
+  const phone=new THREE.Group();
+  {const w=2.5,h=5,r=.8,s=new THREE.Shape();s.moveTo(-w+r,-h);s.lineTo(w-r,-h);s.quadraticCurveTo(w,-h,w,-h+r);s.lineTo(w,h-r);s.quadraticCurveTo(w,h,w-r,h);s.lineTo(-w+r,h);s.quadraticCurveTo(-w,h,-w,h-r);s.lineTo(-w,-h+r);s.quadraticCurveTo(-w,-h,-w+r,-h);
+   const g=new THREE.ExtrudeGeometry(s,{depth:.8,bevelEnabled:false});g.translate(0,7,-.4);phone.add(top(new THREE.Mesh(g,solid('ink')),210));
+   for(const k of [1,-1]){const scr=new THREE.Mesh(new THREE.PlaneGeometry(4,7.8),solid('accent',{side:THREE.DoubleSide}));scr.position.set(0,7.1,.46*k);phone.add(top(scr,211))}}
+  const ring=top(new THREE.Mesh(new THREE.RingGeometry(2.6,3.4,48),solid('ink',{side:THREE.DoubleSide,depthTest:false})),190);ring.rotation.x=-Math.PI/2;
+  const pulse=top(new THREE.Mesh(new THREE.RingGeometry(3.2,3.6,48),solid('accent',{side:THREE.DoubleSide,depthTest:false})),189);pulse.rotation.x=-Math.PI/2;scene.add(phone,ring,pulse);
+  const cyl=new THREE.CylinderGeometry(1,1,1,10);cyl.translate(0,.5,0);
+  const up=new THREE.Vector3(0,1,0), v=new THREE.Vector3(), w=new THREE.Vector3();
+  const link=(m,a,b,r)=>{v.subVectors(b,a);const l=Math.max(v.length(),.001);m.position.copy(a);m.scale.set(r,l,r);m.quaternion.setFromUnitVectors(up,v.divideScalar(l))};
+  const guess={};
+  for(const k of ['lin','rf','nn','mix','ghost']){const g=k==='ghost', c=g?'nn':k;
+    const ball=top(new THREE.Mesh(new THREE.SphereGeometry(g?1.8:2.5,24,16),mat(c,{transparent:true,opacity:g?.35:1,depthTest:false})),215), foot=top(new THREE.Mesh(new THREE.RingGeometry(1.7,2.5,32),solid(c,{side:THREE.DoubleSide,depthTest:false,opacity:g?.35:.9})),191), rod=top(new THREE.Mesh(cyl,solid(c,{opacity:g?.3:.85,depthTest:false})),192);
+    foot.rotation.x=-Math.PI/2;scene.add(ball,foot,rod);guess[k]={ball,foot,rod,pos:new THREE.Vector3(),goal:new THREE.Vector3()}}
+  const me={pos:new THREE.Vector3(),goal:new THREE.Vector3()};
+  const MAX=60, apM=[], apG=new THREE.OctahedronGeometry(1.7), apOn=solid('accent',{depthTest:false}), apOff=solid('accent',{opacity:.25,depthTest:false,wireframe:true});
+  for(let i=0;i<MAX;i++){const m=top(new THREE.Mesh(apG,apOn),180), beam=top(new THREE.Mesh(cyl,solid('accent',{depthTest:false})),179);m.visible=beam.visible=false;scene.add(m,beam);apM.push({m,beam})}
+  const trail=top(new THREE.Line(new THREE.BufferGeometry(),mat('ink',{transparent:true,opacity:.45,depthTest:false},THREE.LineBasicMaterial)),188);scene.add(trail);
+
+  /* ---------- camera ---------- */
+  const cv={t:new THREE.Vector3(),th:.42,ph:.98,r:500}, cg={t:new THREE.Vector3(),th:.42,ph:.98,r:500};
+  const center=bi=>{const o=C.buildings[bi].outer,x=o.map(p=>p[0]),z=o.map(p=>p[1]),a=Math.min(...x),b=Math.max(...x),c=Math.min(...z),d=Math.max(...z);return{x:(a+b)/2,z:(c+d)/2,s:Math.hypot(b-a,d-c)/2}};
+  function aim(fit){const [b]=D.pairs[D.scan.cls[cur]], asp=cam.aspect||1, k=asp<1?1/asp:1, f=Math.tan(cam.fov*Math.PI/360);
+    if(view==='campus'){cg.t.set(0,12,0);if(fit){cg.r=Math.max(px*1.07/(f*asp),pz*1.2/f)}}
+    else if(view==='building'){const c=center(b);cg.t.set(c.x,level(b===2?4:3)/2,c.z);if(fit)cg.r=(c.s+level(3)*.25)*1.02/f*k}
+    else{cg.t.set(me.goal.x,me.goal.y+4,me.goal.z);if(fit)cg.r=52/f*k}
+    dirty=true}
+  const clampCam=()=>{cg.ph=Math.min(1.5,Math.max(.08,cg.ph));cg.r=Math.min(1800,Math.max(50,cg.r));dirty=true};
+  {const c=$('gl'),pt=new Map();let moved=0,pinch=0;
+   const pan=(dx,dy)=>{const s=cg.r*Math.tan(cam.fov*Math.PI/360)*2/stage.clientHeight,co=Math.cos(cg.th),si=Math.sin(cg.th);cg.t.x-=(dx*co+dy*si)*s;cg.t.z-=(-dx*si+dy*co)*s;if(view!=='free')setView('free')};
+   c.onpointerdown=e=>{c.setPointerCapture(e.pointerId);pt.set(e.pointerId,[e.clientX,e.clientY]);moved=0;pinch=0};
+   c.onpointermove=e=>{const p=pt.get(e.pointerId);if(!p){hover(e);return}const dx=e.clientX-p[0],dy=e.clientY-p[1];pt.set(e.pointerId,[e.clientX,e.clientY]);moved+=Math.abs(dx)+Math.abs(dy);
+     if(pt.size===2){const [a,b]=[...pt.values()],d=Math.hypot(a[0]-b[0],a[1]-b[1]);if(pinch)cg.r*=pinch/d;pinch=d;pan(dx/2,dy/2)}
+     else if(e.buttons&2||e.shiftKey)pan(dx,dy);else{cg.th-=dx*.006;cg.ph-=dy*.005}clampCam()};
+   c.onpointerup=c.onpointercancel=e=>{pt.delete(e.pointerId);pinch=0;if(moved<5&&e.type==='pointerup'){const a=pick(e);if(a!=null)flip(a)}};
+   c.oncontextmenu=e=>e.preventDefault();c.onpointerleave=()=>$('tip').hidden=true;
+   c.addEventListener('wheel',e=>{e.preventDefault();cg.r*=Math.exp(Math.max(-60,Math.min(60,e.deltaY))*.0022);clampCam()},{passive:false})}
+  $('zin').onclick=()=>{cg.r*=.8;clampCam()};$('zout').onclick=()=>{cg.r*=1.25;clampCam()};
+  function setView(n){view=n;document.querySelectorAll('#views button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===n));if(n!=='free')aim(true);show()}
+  document.querySelectorAll('#views button').forEach(b=>b.onclick=()=>{if(b.dataset.v==='campus'){cg.ph=.88;cg.th=.3}setView(b.dataset.v)});
+  const ray=new THREE.Raycaster();
+  function pick(e){const r=$('gl').getBoundingClientRect(),x=e.clientX-r.left,y=e.clientY-r.top;let best=null,bd=e.pointerType==='touch'?26:14;
+    for(const a of apM)if(a.m.visible){v.copy(a.m.position).project(cam);const d=Math.hypot((v.x+1)/2*r.width-x,(1-v.y)/2*r.height-y);if(d<bd){bd=d;best=a.id}}return best}
+  function hover(e){const a=pick(e),t=$('tip');t.hidden=a==null;$('gl').style.cursor=a==null?'':'pointer';if(a==null)return;const k=D.scan.ap[cur].indexOf(a),r=stage.getBoundingClientRect();
+    t.textContent=`${apName(a)}, ${D.scan.st[cur][k]-105} dBm. Click to switch ${off.has(a)?'on':'off'}`;t.style.transform=`translate(${Math.min(e.clientX-r.left+14,r.width-t.offsetWidth-8)}px,${e.clientY-r.top+14}px)`}
+
+  /* ---------- labels ---------- */
+  const lab={}, addLab=(id,cls,c)=>{const d=el('div',cls);if(c){const i=el('i');i.style.background=`var(--${c})`;d.append(i)}d.append(el('span'));$('labels').append(d);lab[id]=d;return d};
+  names.forEach((n,i)=>{addLab('b'+i,'place').lastChild.textContent=n});
+  for(let f=0;f<5;f++)addLab('f'+f,'lvl').lastChild.textContent='Floor '+f;
+  addLab('me','tag','ink');METHODS.forEach(([k])=>addLab(k,'tag',k));
+  lab.me.lastChild.textContent='Phone was here';
+  function labels(){const W=stage.clientWidth,H=stage.clientHeight,put=(d,p,dx=0,dy=0,free)=>{v.copy(p).project(cam);let x=(v.x+1)/2*W+dx,y=(1-v.y)/2*H+dy;const ok=v.z<1&&x>-60&&x<W+20&&y>50&&y<H-10;d.hidden=!ok;if(!ok)return;d.style.display='';return[x,y]};
+    const set=(d,x,y)=>{d.style.transform=`translate(${x.toFixed(1)}px,${y.toFixed(1)}px)`};
+    names.forEach((n,i)=>{const c=center(i),d=lab['b'+i],z=Math.max(...C.buildings[i].outer.map(p=>p[1]));const q=put(d,w.set(c.x,0,z+9),-30,0);if(q&&q[1]>H-70)d.hidden=true;else if(q)set(d,...q)});
+    const [b,tf]=D.pairs[D.scan.cls[cur]],o=C.buildings[b].outer;let far=null,fx=1e9;o.forEach(p=>{v.set(p[0],level(0),p[1]).project(cam);if(v.x<fx){fx=v.x;far=p}});
+    for(let f=0;f<5;f++){const d=lab['f'+f],F=floors.find(q=>q.b===b&&q.f===f);if(!F||!F.G.visible){d.hidden=true;d.style.display='none';continue}d.classList.toggle('on',f===tf);const q=put(d,w.set(far[0],F.y+2,far[1]),-58,-12);if(q)set(d,Math.max(4,q[0]),q[1])}
+    const used=[];const tag=(id,p,h,show)=>{const d=lab[id];if(!show){d.hidden=true;d.style.display='none';return}const q=put(d,w.set(p.x,p.y+h,p.z),12,-22);if(!q){d.style.display='none';return}
+      const dw=d.offsetWidth||110;let [x,y]=q;x=Math.min(x,W-dw-6);const y0=y;for(let n=1;n<12&&used.some(u=>x<u[0]+u[2]+4&&x+dw+4>u[0]&&Math.abs(y-u[1])<24);n++)y=y0+(n%2?1:-1)*Math.ceil(n/2)*12;used.push([x,y,dw]);set(d,x,y)};
+    tag('me',me.pos,12,true);for(const [k] of METHODS)tag(k,guess[k].pos,4,guess[k].ball.visible)}
+
+  /* ---------- frame ---------- */
+  let dirty=true,last=0,beat=0;
+  function size(){const W=stage.clientWidth,H=stage.clientHeight;if(!W||!H)return;R.setSize(W,H,false);cam.aspect=W/H;cam.updateProjectionMatrix();aim(view!=='free')}
+  function paint(){for(const [m,n] of themed)m.color.set(css(n));scene.background=new THREE.Color(css('stage'));dirty=true}
+  function step(dt){const k=still?1:1-Math.exp(-dt*7), kc=still?1:1-Math.exp(-dt*4.5);let go=0;
+    const mv=(a,b,q)=>{go=Math.max(go,a.distanceTo(b));a.lerp(b,q)};
+    mv(me.pos,me.goal,k);for(const q in guess)mv(guess[q].pos,guess[q].goal,k);
+    for(const F of floors){const y=level(F.f);go=Math.max(go,Math.abs(y-F.y));F.y+=(y-F.y)*k;F.G.position.y=F.y}
+    if(view==='phone'){cg.t.set(me.pos.x,me.pos.y+4,me.pos.z)}
+    mv(cv.t,cg.t,kc);for(const q of ['th','ph','r']){go=Math.max(go,Math.abs(cg[q]-cv[q])*(q==='r'?1:100));cv[q]+=(cg[q]-cv[q])*kc}
+    cam.position.set(cv.t.x+cv.r*Math.sin(cv.ph)*Math.sin(cv.th),cv.t.y+cv.r*Math.cos(cv.ph),cv.t.z+cv.r*Math.sin(cv.ph)*Math.cos(cv.th));cam.lookAt(cv.t);cam.updateMatrixWorld();
+    phone.position.copy(me.pos);phone.rotation.y=cv.th;ring.position.copy(me.pos).y+=.3;pulse.position.copy(ring.position);
+    if(playing&&!still){beat=(beat+dt*.8)%1;pulse.visible=true;const s=1+beat*2.2;pulse.scale.set(s,s,s);pulse.material.opacity=1-beat}else pulse.visible=false;
+    const a=new THREE.Vector3(),b=new THREE.Vector3();
+    for(const q in guess){const g=guess[q];if(!g.ball.visible)continue;g.ball.position.copy(g.pos).y+=2.6;g.foot.position.copy(g.pos).y+=.3;a.copy(me.pos).y+=.8;b.copy(g.pos).y+=.8;link(g.rod,a,b,q==='ghost'?.22:.42)}
+    for(const p of apM)if(p.m.visible){const [x,z,,f]=D.apPos[p.id];p.m.position.set(x,level(f)+7,z);a.copy(p.m.position);b.copy(me.pos).y+=8;link(p.beam,b,a,p.r)}
+    return go>.02||playing}
+  function frame(t){const dt=Math.min(.05,(t-last)/1000||.016);last=t;if(!dirty&&!document.hidden){requestAnimationFrame(frame);return}
+    dirty=step(dt);R.render(scene,cam);labels();requestAnimationFrame(frame)}
+  window.app.still=(n=1)=>{for(let i=0;i<n;i++)step(.05);R.render(scene,cam);labels()};
+
+  /* ---------- one scan ---------- */
+  const apName=j=>'WAP'+String(D.apNum[j]).padStart(3,'0'), m1=x=>x<10?x.toFixed(1)+' m':Math.round(x)+' m';
+  const rows={};METHODS.forEach(([k,n])=>{const r=el('label','m');r.style.setProperty('--c',`var(--${k})`);const c=el('input');c.type='checkbox';c.checked=on[k];c.id='on-'+k;c.onchange=()=>{on[k]=c.checked;show()};
+    const t=el('span');t.append(el('b','',n));const f=el('span','f'),bar=el('span','bar'),d=el('span','d');bar.append(el('i'));const s=el('span');s.append(f);r.append(c,t,s,bar,d);bar.style.gridColumn='2';$('methods').append(r);rows[k]={r,f,i:bar.firstChild,d}});
+  METHODS.forEach(([k,n])=>{const s=D.summary[k],r=el('tr'),a=el('td'),i=el('i');i.style.background=`var(--${k})`;a.append(i,n);r.append(a,el('td','',(100*s.floor).toFixed(1)+'%'),el('td','',s.mean.toFixed(1)+' m'),el('td','',s.median.toFixed(1)+' m'));$('sum').append(r)});
+  const same=D.check.gap_to_report_max_m<.05;
+  $('wnote').textContent=same?'The what-if part runs the same trained network that made the replayed guesses.':`The what-if part runs a second copy of the network, trained with the same code. It gets ${(100*D.check.floor_accuracy).toFixed(1)}% of floors right with a ${D.check.dist_mean.toFixed(1)} m mean error. The one behind the replayed guesses gets ${(100*D.summary.nn.floor).toFixed(1)}% and ${D.summary.nn.mean.toFixed(1)} m.`;
+
+  function show(){
+    const i=cur,[tb,tf]=D.pairs[D.scan.cls[i]],what=isWhat(),[xs,ss]=input(i,off,db),live=what?net(xs,ss):null;
+    me.goal.set(D.scan.xz[i][0],level(tf),D.scan.xz[i][1]);
+    $('truth').textContent=`${names[tb]}, floor ${tf}`;
+    const nk=D.scan.ap[i].length,nu=D.scan.unknown[i];
+    $('heard').textContent=`The phone heard ${nk+nu} access point${nk+nu===1?'':'s'}`+(nu?`, ${nu} of them unknown to the models.`:'.');
+    let maxF=tf;
+    for(const [k] of METHODS){const q=k==='nn'&&live?live:{cls:P[k].cls[i],xz:P[k].xz[i]},[b,f]=D.pairs[q.cls],e=err(q.xz,i),r=rows[k],good=b===tb&&f===tf;
+      const vis=on[k]&&(!what||k==='nn');guess[k].goal.set(q.xz[0],level(f),q.xz[1]);for(const o of ['ball','foot','rod'])guess[k][o].visible=vis;if(vis&&b===tb)maxF=Math.max(maxF,f);
+      r.f.textContent=good?`✓ floor ${f}`:`✗ ${b!==tb?names[b]+', ':''}floor ${f}`;r.f.className='f '+(good?'ok':'bad');r.i.style.width=Math.min(100,e/40*100)+'%';r.d.textContent=m1(e);r.r.classList.toggle('dimmed',what&&k!=='nn');
+      lab[k].lastChild.textContent=(k==='nn'&&what?'Network, changed Wi-Fi ':{lin:'Linear ',rf:'Forest ',nn:'Network ',mix:'Forest + network '}[k])+m1(e)+(good?'':`, ${b!==tb?names[b]+' ':''}floor ${f}`)}
+    $('mnote').textContent=what?'Only the network is run again with the changed Wi-Fi. The other rows show the original scan.':'Bars show the horizontal position error, from 0 to 40 m.';
+    const g=guess.ghost;g.goal.set(base[i].xz[0],level(D.pairs[base[i].cls][1]),base[i].xz[1]);for(const o of ['ball','foot','rod'])g[o].visible=what&&on.nn;
+    /* floors */
+    for(const F of floors){const here=F.b===tb,act=here&&F.f===tf;F.G.visible=!((cut||view==='phone')&&F.f>maxF);
+      F.slab.material.opacity=act?.94:here?.6:.55;F.wall.material.opacity=act?.34:.14;F.line.material.opacity=act?1:here?.7:.4;F.dots.material.opacity=act?.8:here?.35:.18;
+      const e=themed.find(t=>t[0]===F.slab.material);e[1]=act?'slabon':'slab';F.slab.material.color.set(css(e[1]))}
+    /* access points in the model and in the list */
+    const ord=D.scan.ap[i].map((j,k)=>[j,D.scan.st[i][k]]).sort((a,b)=>b[1]-a[1]);
+    const seen=ord.filter(q=>D.apPos[q[0]][2]>=0);apM.forEach((a,k)=>{const q=seen[k];a.m.visible=a.beam.visible=!!q&&aps;if(!q)return;a.id=q[0];const x=off.has(q[0])||q[1]+db<1,s=Math.min(1,Math.max(0,(q[1]+db-10)/60));a.m.material=x?apOff:apOn;const z=.7+s*.7;a.m.scale.set(z,z,z);a.beam.visible=aps&&!x;a.r=.1+s*.3;a.beam.material.opacity=.12+s*.5});
+    const box=$('aps'),showN=allRows?ord.length:6;box.textContent='';ord.slice(0,showN).forEach(([j,s])=>{const x=off.has(j),val=s+db,r=el('label','ap'+(x||val<1?' x':'')),c=el('input');c.type='checkbox';c.checked=!x;c.id='ap-'+j;c.onchange=()=>flip(j);const b=el('span','bar'),f=el('i');f.style.width=Math.max(0,Math.min(100,(val-1)/80*100))+'%';b.append(f);r.append(c,el('span','',apName(j)),b,el('span','',val<1?'lost':Math.min(0,val-105)+' dBm'));box.append(r)});
+    if(!ord.length)box.append(el('p','dim','No access point in this scan is known to the models.'));
+    $('more').hidden=ord.length<=6;$('more').textContent=allRows?'Show fewer':`Show all ${ord.length}`;
+    $('dbv').textContent=db?`${Math.abs(db)} dB ${db<0?'weaker':'stronger'}`:'as recorded';$('reset').disabled=!what;
+    result(i,live,xs.length);
+    /* place in the list */
+    const L=flat[li];$('seek').max=L.length-1;$('seek').value=at;$('count').textContent=`Scan ${at+1} of ${L.length}`;$('when').textContent=`phone ${D.scan.phone[i]}, ${D.scan.when[i]}`;
+    const path=[];if(li<D.sessions.length)for(let k=Math.max(0,at-7);k<=at;k++){const s=L[k];path.push(new THREE.Vector3(D.scan.xz[s][0],level(D.pairs[D.scan.cls[s]][1])+.5,D.scan.xz[s][1]))}
+    trail.geometry.dispose();trail.geometry=new THREE.BufferGeometry().setFromPoints(path);trail.visible=path.length>1;trail.frustumCulled=false;
+    if(view!=='free')aim(view==='phone'?false:view==='building'&&show.b!==tb);show.b=tb;dirty=true;save()
+  }
+  let job=0;
+  function result(i,live,left){const r=$('res');clearTimeout(job);r.textContent='';if(!live){r.append(el('p','','Nothing changed yet. Click an access point here or in the model.'));return}
+    const o=base[i],f=D.pairs[live.cls],f0=D.pairs[o.cls],mv=Math.hypot(live.xz[0]-o.xz[0],live.xz[1]-o.xz[1]),p=el('p');
+    p.append('This scan: the network moves ',el('b','',m1(mv)),`. Its error goes from ${m1(err(o.xz,i))} to `,el('b','',m1(err(live.xz,i))),live.cls===o.cls?`, and it stays on floor ${f[1]}.`:`, and it switches from ${f0[0]!==f[0]?names[f0[0]]+', ':''}floor ${f0[1]} to ${f0[0]!==f[0]?names[f[0]]+', ':''}floor ${f[1]}.`);r.append(p);
+    if(!left)r.append(el('p','','No access point is left, so this guess is blind.'));
+    const q=el('p','','All 1,111 scans with this change: calculating');r.append(q);
+    job=setTimeout(()=>{let ok=0,s=0,ok0=0,s0=0;for(let n=0;n<N;n++){const z=net(...input(n,off,db));ok+=D.pairs[z.cls][1]===D.pairs[D.scan.cls[n]][1];s+=err(z.xz,n);ok0+=D.pairs[base[n].cls][1]===D.pairs[D.scan.cls[n]][1];s0+=err(base[n].xz,n)}
+      q.textContent='';q.append('All 1,111 scans: right floor ',el('b','',(100*ok/N).toFixed(1)+'%'),` (was ${(100*ok0/N).toFixed(1)}%), mean error `,el('b','',(s/N).toFixed(1)+' m'),` (was ${(s0/N).toFixed(1)} m).`)},260)}
+  const flip=j=>{off.has(j)?off.delete(j):off.add(j);show()};
+
+  /* ---------- controls ---------- */
+  const go=n=>{const L=flat[li];at=(n+L.length)%L.length;cur=L[at];show()};
+  const run=p=>{playing=p;clearInterval(timer);$('play').textContent=p?'Pause':'Play';dirty=true;if(p)timer=setInterval(()=>{if(at===flat[li].length-1)run(false);else go(at+1)},1700*$('speed').value)};
+  $('list').onchange=e=>{li=+e.target.value;run(false);go(0)};$('prev').onclick=()=>go(at-1);$('next').onclick=()=>go(at+1);$('play').onclick=()=>{if(!playing&&at===flat[li].length-1)go(0);run(!playing)};
+  $('speed').onchange=()=>playing&&run(true);$('seek').oninput=e=>go(+e.target.value);
+  $('gap').oninput=e=>{gap=+e.target.value;show();aim(false)};$('cut').onchange=e=>{cut=e.target.checked;show()};$('showap').onchange=e=>{aps=e.target.checked;show()};
+  $('more').onclick=()=>{allRows=!allRows;show()};$('reset').onclick=()=>{off.clear();db=0;$('db').value=0;show()};$('db').oninput=e=>{db=+e.target.value;show()};
+  $('top3').onclick=()=>{D.scan.ap[cur].map((j,k)=>[j,D.scan.st[cur][k]]).filter(a=>!off.has(a[0])).sort((a,b)=>b[1]-a[1]).slice(0,3).forEach(a=>off.add(a[0]));show()};
+  addEventListener('keydown',e=>{if(/INPUT|SELECT|TEXTAREA/.test(e.target.tagName)&&e.target.type!=='checkbox')return;if(e.key==='ArrowRight')go(at+1);else if(e.key==='ArrowLeft')go(at-1);else if(e.key===' '&&!/BUTTON|INPUT|SUMMARY/.test(e.target.tagName))$('play').click();else return;e.preventDefault()});
+  const hot=window.claude?.hot;function save(){hot?.snapshot?.(()=>({li,at,off:[...off],db}))}
+  const old=hot?.data;if(old&&flat[old.li]){li=old.li;at=Math.min(old.at||0,flat[li].length-1);(old.off||[]).forEach(j=>off.add(j));db=old.db||0;$('db').value=db}
+  else{li=Math.max(0,D.sessions.findIndex(s=>s.phone===START[0]&&s.idx.length>=START[1]));at=START[2]}
+  $('list').value=li;cur=flat[li][at];
+  window.app.go=(l,a)=>{li=l;$('list').value=l;go(a)};window.app.setView=setView;window.app.cg=cg;window.app.flat=flat;
+  const ro=new ResizeObserver(size);ro.observe(stage);paint();size();show();aim(true);
+  me.pos.copy(me.goal);for(const k in guess)guess[k].pos.copy(guess[k].goal);cv.t.copy(cg.t);cv.r=cg.r*1.5;cv.th=cg.th-.5;
+  const mo=new MutationObserver(paint);mo.observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});matchMedia('(prefers-color-scheme:dark)').addEventListener('change',paint);
+  $('wait').hidden=true;$('wait').style.display='none';requestAnimationFrame(frame);window.app.ready=true;
+}
+const START=[4,40,12];
+(async()=>{try{
+  if(!window.THREE)throw Error('The 3D library did not load. Check the connection and reload the page.');
+  const t=document.createElement('canvas');if(!(t.getContext('webgl2')||t.getContext('webgl')))throw Error('This browser has 3D graphics (WebGL) turned off, so the model cannot be drawn.');
+  start(await load())}catch(e){say(e.message);console.error(e)}})();
+}
+</script>
+</body>
+</html>

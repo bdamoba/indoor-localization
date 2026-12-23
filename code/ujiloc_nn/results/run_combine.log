@@ -1,0 +1,30 @@
+| Test file | Method 1 (softmax L2 / building-wise lasso) | Method 2 (random forest) | Method 3 (neural network) | Forest + network |
+|---|---|---|---|---|
+| Building accuracy | 99.8% | 100.0% | 99.8% | 100.0% |
+| Floor accuracy | 90.3% | 90.0% | 93.0% | 92.3% |
+| Building-floor CV error | 2.37% | 3.20% | 2.18% | – |
+| Position: mean error | 17.3 m | 11.0 m | 9.2 m | 9.4 m |
+| Position: median error | 13.7 m | 7.7 m | 7.1 m | 7.1 m |
+| Position: 90th percentile | 33.0 m | 23.9 m | 18.0 m | 18.9 m |
+| Position: CV mean error | 14.3 m | 8.9 m | 8.6 m | – |
+{
+ "reference_vote_of_three": {
+  "acc_building": 1.0,
+  "acc_floor": 0.9207920792079208,
+  "acc_joint": 0.9207920792079208
+ },
+ "reference_average_of_three_positions": {
+  "dist_mean": 10.564435309621906,
+  "dist_median": 8.189129364459781,
+  "dist_p90": 21.37648100060362,
+  "dist_per_building": [
+   7.941302387075483,
+   12.469909402396372,
+   13.627937921573864
+  ]
+ },
+ "share_of_scans_combined_beats_rf": 0.6129612961296129,
+ "share_of_scans_nn_beats_rf": 0.531953195319532,
+ "error_correlation_rf_nn": 0.592460025591264
+}
+saved results/combined_results.json, results/combined_arrays.npz, results/comparison_all.md

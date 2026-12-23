@@ -1,0 +1,101 @@
+[    0.0s] loading data
+  train_raw                    19937
+  test_raw                     1111
+  train_duplicates_removed     637
+  train_empty_removed          73
+  test_empty                   0
+  train_final                  19227
+  test_final                   1111
+[    7.0s] softmax-l2 fold 0 lam=1000: 225 it, converged=True, held-out error 0.0386
+[   14.1s] softmax-l2 fold 0 lam=300: 234 it, converged=True, held-out error 0.0269
+[   23.8s] softmax-l2 fold 0 lam=100: 333 it, converged=True, held-out error 0.0235
+[   33.4s] softmax-l2 fold 0 lam=30: 343 it, converged=True, held-out error 0.0221
+[   42.2s] softmax-l2 fold 0 lam=10: 270 it, converged=True, held-out error 0.0211
+[   49.5s] softmax-l2 fold 0 lam=3: 261 it, converged=True, held-out error 0.0205
+[   59.2s] softmax-l2 fold 0 lam=1: 364 it, converged=True, held-out error 0.0235
+[   66.9s] softmax-l2 fold 1 lam=1000: 230 it, converged=True, held-out error 0.0829
+[   74.0s] softmax-l2 fold 1 lam=300: 224 it, converged=True, held-out error 0.0609
+[   84.5s] softmax-l2 fold 1 lam=100: 322 it, converged=True, held-out error 0.0498
+[   96.6s] softmax-l2 fold 1 lam=30: 395 it, converged=True, held-out error 0.0445
+[  101.8s] softmax-l2 fold 1 lam=10: 180 it, converged=True, held-out error 0.0420
+[  109.1s] softmax-l2 fold 1 lam=3: 259 it, converged=True, held-out error 0.0410
+[  117.9s] softmax-l2 fold 1 lam=1: 333 it, converged=True, held-out error 0.0417
+[  124.7s] softmax-l2 fold 2 lam=1000: 234 it, converged=True, held-out error 0.0357
+[  131.2s] softmax-l2 fold 2 lam=300: 236 it, converged=True, held-out error 0.0271
+[  140.5s] softmax-l2 fold 2 lam=100: 351 it, converged=True, held-out error 0.0242
+[  150.2s] softmax-l2 fold 2 lam=30: 323 it, converged=True, held-out error 0.0192
+[  155.9s] softmax-l2 fold 2 lam=10: 180 it, converged=True, held-out error 0.0181
+[  163.9s] softmax-l2 fold 2 lam=3: 277 it, converged=True, held-out error 0.0179
+[  174.5s] softmax-l2 fold 2 lam=1: 385 it, converged=True, held-out error 0.0179
+[  180.1s] softmax-l2 fold 3 lam=1000: 239 it, converged=True, held-out error 0.0285
+[  185.5s] softmax-l2 fold 3 lam=300: 234 it, converged=True, held-out error 0.0214
+[  193.0s] softmax-l2 fold 3 lam=100: 332 it, converged=True, held-out error 0.0191
+[  197.2s] softmax-l2 fold 3 lam=30: 185 it, converged=True, held-out error 0.0183
+[  203.6s] softmax-l2 fold 3 lam=10: 267 it, converged=True, held-out error 0.0201
+[  210.0s] softmax-l2 fold 3 lam=3: 275 it, converged=True, held-out error 0.0209
+[  220.7s] softmax-l2 fold 3 lam=1: 391 it, converged=True, held-out error 0.0217
+[  226.7s] softmax-l2 fold 4 lam=1000: 226 it, converged=True, held-out error 0.0370
+[  232.5s] softmax-l2 fold 4 lam=300: 230 it, converged=True, held-out error 0.0226
+[  241.3s] softmax-l2 fold 4 lam=100: 331 it, converged=True, held-out error 0.0193
+[  249.2s] softmax-l2 fold 4 lam=30: 288 it, converged=True, held-out error 0.0175
+[  253.7s] softmax-l2 fold 4 lam=10: 179 it, converged=True, held-out error 0.0172
+[  261.8s] softmax-l2 fold 4 lam=3: 275 it, converged=True, held-out error 0.0193
+[  271.7s] softmax-l2 fold 4 lam=1: 378 it, converged=True, held-out error 0.0219
+[  287.5s] softmax-l2 full fit lam=1000: 459 it, converged=True, APs used 465
+[  307.2s] softmax-l2 full fit lam=300: 493 it, converged=True, APs used 465
+[  329.4s] softmax-l2 full fit lam=100: 618 it, converged=True, APs used 465
+[  360.8s] softmax-l2 full fit lam=30: 824 it, converged=True, APs used 465
+[  398.9s] softmax-l2 full fit lam=10: 906 it, converged=True, APs used 465
+[  453.3s] softmax-l2 full fit lam=3: 1281 it, converged=True, APs used 465
+[  493.9s] softmax-l2 full fit lam=1: 1035 it, converged=True, APs used 465
+[  493.9s] softmax-l2 done: {"1se": {"lam": 100.0, "aps_used": 465, "train_acc": 0.9939668174962293, "acc_joint": 0.9063906390639064, "acc_building": 0.9990999099909991, "acc_floor": 0.9063906390639064}, "min": {"lam": 10.0, "aps_used": 465, "train_acc": 0.997763561658085, "acc_joint": 0.9027902790279028, "acc_building": 0.9981998199819982, "acc_floor": 0.9027902790279028}}
+[  509.9s] softmax-l1 fold 0 lam=1000: 531 it, converged=True, held-out error 0.1655
+[  521.3s] softmax-l1 fold 0 lam=300: 384 it, converged=True, held-out error 0.0616
+[  532.5s] softmax-l1 fold 0 lam=100: 377 it, converged=True, held-out error 0.0325
+[  545.8s] softmax-l1 fold 0 lam=30: 458 it, converged=True, held-out error 0.0237
+[  562.7s] softmax-l1 fold 0 lam=10: 521 it, converged=True, held-out error 0.0197
+[  591.9s] softmax-l1 fold 0 lam=3: 1040 it, converged=True, held-out error 0.0229
+[  605.0s] softmax-l1 fold 1 lam=1000: 463 it, converged=True, held-out error 0.2005
+[  617.3s] softmax-l1 fold 1 lam=300: 418 it, converged=True, held-out error 0.0966
+[  629.4s] softmax-l1 fold 1 lam=100: 409 it, converged=True, held-out error 0.0660
+[  643.6s] softmax-l1 fold 1 lam=30: 464 it, converged=True, held-out error 0.0485
+[  658.6s] softmax-l1 fold 1 lam=10: 513 it, converged=True, held-out error 0.0453
+[  684.9s] softmax-l1 fold 1 lam=3: 899 it, converged=True, held-out error 0.0427
+[  695.4s] softmax-l1 fold 2 lam=1000: 342 it, converged=True, held-out error 0.1539
+[  707.4s] softmax-l1 fold 2 lam=300: 383 it, converged=True, held-out error 0.0538
+[  722.9s] softmax-l1 fold 2 lam=100: 455 it, converged=True, held-out error 0.0334
+[  736.6s] softmax-l1 fold 2 lam=30: 446 it, converged=True, held-out error 0.0244
+[  753.6s] softmax-l1 fold 2 lam=10: 561 it, converged=True, held-out error 0.0200
+[  780.2s] softmax-l1 fold 2 lam=3: 892 it, converged=True, held-out error 0.0176
+[  790.3s] softmax-l1 fold 3 lam=1000: 360 it, converged=True, held-out error 0.1501
+[  801.9s] softmax-l1 fold 3 lam=300: 399 it, converged=True, held-out error 0.0444
+[  815.0s] softmax-l1 fold 3 lam=100: 416 it, converged=True, held-out error 0.0267
+[  826.2s] softmax-l1 fold 3 lam=30: 407 it, converged=True, held-out error 0.0241
+[  841.3s] softmax-l1 fold 3 lam=10: 513 it, converged=True, held-out error 0.0220
+[  872.5s] softmax-l1 fold 3 lam=3: 1015 it, converged=True, held-out error 0.0251
+[  883.8s] softmax-l1 fold 4 lam=1000: 381 it, converged=True, held-out error 0.1991
+[  896.9s] softmax-l1 fold 4 lam=300: 414 it, converged=True, held-out error 0.0628
+[  909.0s] softmax-l1 fold 4 lam=100: 429 it, converged=True, held-out error 0.0373
+[  921.1s] softmax-l1 fold 4 lam=30: 386 it, converged=True, held-out error 0.0273
+[  937.1s] softmax-l1 fold 4 lam=10: 494 it, converged=True, held-out error 0.0224
+[  965.0s] softmax-l1 fold 4 lam=3: 942 it, converged=True, held-out error 0.0234
+[  994.5s] softmax-l1 full fit lam=1000: 677 it, converged=True, APs used 102
+[ 1038.6s] softmax-l1 full fit lam=300: 1056 it, converged=True, APs used 161
+[ 1076.3s] softmax-l1 full fit lam=100: 853 it, converged=True, APs used 212
+[ 1148.0s] softmax-l1 full fit lam=30: 1708 it, converged=True, APs used 264
+[ 1209.8s] softmax-l1 full fit lam=10: 1521 it, converged=True, APs used 303
+[ 1311.3s] softmax-l1 full fit lam=3: 2616 it, converged=True, APs used 328
+[ 1311.3s] softmax-l1 done: {"1se": {"lam": 30.0, "aps_used": 264, "train_acc": 0.9922504810942945, "acc_joint": 0.9108910891089109, "acc_building": 1.0, "acc_floor": 0.9108910891089109}, "min": {"lam": 10.0, "aps_used": 303, "train_acc": 0.9959432048681541, "acc_joint": 0.9027902790279028, "acc_building": 0.9990999099909991, "acc_floor": 0.9027902790279028}}
+[ 1311.3s] A. global regression CV
+[ 1592.0s] global ridge: {"min": {"lam": 1000.0, "aps_used": 465, "train_mean": 24.920342181183933, "mean": 49.89486477400491, "median": 37.67584713390054, "p75": 69.2317571990088, "p90": 106.39396296578775, "rmse": 67.13462395927438}}
+[ 1599.4s] global lasso: {"min": {"lam": 5623.413251903491, "aps_used": 386, "train_mean": 25.045006468289127, "mean": 49.08996005273302, "median": 36.89025473845584, "p75": 68.17102062990405, "p90": 104.3011878722858, "rmse": 65.63583652640595}, "1se": {"lam": 17782.794100389227, "aps_used": 270, "train_mean": 26.0555710358201, "mean": 47.20185696286436, "median": 36.26221391860343, "p75": 65.06106033477836, "p90": 95.92828865011899, "rmse": 61.66248938523745}}
+[ 1664.2s] B. building-wise regression
+[ 1780.5s] building-wise ridge: cv_dist=14.37  test={"aps_used": 465, "mean": 17.49394422221596, "median": 14.086616805384145, "p75": 24.198935238444246, "p90": 33.21890387383755, "rmse": 22.445272647992386, "mean_when_building_correct": 17.2172038137825}
+[ 1783.9s] building-wise lasso: cv_dist=14.33  test={"aps_used": 415, "mean": 17.271949355488147, "median": 13.709312829056467, "p75": 24.308269373559547, "p90": 33.02315757841, "rmse": 22.03929196603915, "mean_when_building_correct": 17.012377740426253}
+[ 1783.9s] D. representation study
+[ 1785.8s]   rssi/zscore: {"lam": 1000.0, "cv_dist": 27.990224891437503, "mean": 49.89486477400491, "median": 37.67584713390054, "p75": 69.2317571990088, "p90": 106.39396296578775, "rmse": 67.13462395927438}
+[ 1787.4s]   rssi/global: {"lam": 3.1622776601683795, "cv_dist": 27.810315899781404, "mean": 47.953185953263045, "median": 35.66497488784137, "p75": 66.85560609274881, "p90": 100.55283017404244, "rmse": 63.74793117827513}
+[ 1789.3s]   binary/zscore: {"lam": 3162.2776601683795, "cv_dist": 29.413629062036353, "mean": 42.64435454880015, "median": 34.161700216340826, "p75": 59.63807590838631, "p90": 89.01089704439737, "rmse": 53.82313591770177}
+[ 1795.9s]   both/zscore: {"lam": 316.2277660168379, "cv_dist": 24.943379731695753, "mean": 45.274134535857385, "median": 34.645178285802345, "p75": 62.01696367035438, "p90": 94.63929528496767, "rmse": 59.59675433415554}
+[ 1795.9s] E. plain vs grouped CV
+[ 1798.0s] saved results/linear_results.json and results/linear_arrays.npz
